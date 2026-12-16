@@ -1,8 +1,13 @@
 package com.example.phonebook.ui;
 
+import android.app.AlertDialog;
 import android.os.Bundle;
+import android.text.InputFilter;
 import android.view.View;
+import android.widget.Button;
+import android.widget.CheckBox;
 import android.widget.EditText;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
@@ -13,6 +18,8 @@ import com.example.phonebook.model.Contact;
 import com.example.phonebook.model.Country;
 import com.example.phonebook.model.SaveResult;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 
 public class AddEditContactActivity extends AppCompatActivity {
@@ -23,16 +30,23 @@ public class AddEditContactActivity extends AppCompatActivity {
     private EditText editName;
     private EditText editPhone;
     private EditText editEmail;
+    private EditText editNote;
+
     private TextView textTitle;
     private TextView textError;
     private TextView buttonCountrySelector;
     private TextView textPhoneRegionSuggestion;
 
+    private CheckBox checkboxFavorite;
+    private LinearLayout additionalPhonesContainer;
+    private Button buttonDelete;
+
+    private final List<EditText> additionalPhoneFields = new ArrayList<>();
+
     private ContactRepository repository;
     private PhoneTextWatcher phoneTextWatcher;
 
     private long contactId = NEW_CONTACT_ID;
-    private boolean favorite = false;
     private String selectedRegion = PhoneNumbers.DEFAULT_REGION;
 
     @Override
@@ -45,10 +59,16 @@ public class AddEditContactActivity extends AppCompatActivity {
         editName = findViewById(R.id.edit_name);
         editPhone = findViewById(R.id.edit_phone);
         editEmail = findViewById(R.id.edit_email);
+        editNote = findViewById(R.id.edit_note);
+
         textTitle = findViewById(R.id.text_form_title);
         textError = findViewById(R.id.text_save_error);
         buttonCountrySelector = findViewById(R.id.button_country_selector);
         textPhoneRegionSuggestion = findViewById(R.id.text_phone_region_suggestion);
+
+        checkboxFavorite = findViewById(R.id.checkbox_favorite);
+        additionalPhonesContainer = findViewById(R.id.additional_phones_container);
+        buttonDelete = findViewById(R.id.button_delete);
 
         contactId = getIntent().getLongExtra(EXTRA_CONTACT_ID, NEW_CONTACT_ID);
 
@@ -58,6 +78,11 @@ public class AddEditContactActivity extends AppCompatActivity {
             if (isFinishing()) {
                 return;
             }
+
+            buttonDelete.setVisibility(View.VISIBLE);
+            buttonDelete.setOnClickListener(v -> confirmDelete());
+        } else {
+            buttonDelete.setVisibility(View.GONE);
         }
 
         updateCountrySelector();
@@ -99,6 +124,10 @@ public class AddEditContactActivity extends AppCompatActivity {
                 })
         );
 
+        findViewById(R.id.button_add_phone).setOnClickListener(v ->
+                addAdditionalPhoneField("")
+        );
+
         findViewById(R.id.button_cancel).setOnClickListener(v -> finish());
         findViewById(R.id.button_save).setOnClickListener(v -> saveContact());
     }
@@ -111,7 +140,6 @@ public class AddEditContactActivity extends AppCompatActivity {
             return;
         }
 
-        favorite = contact.isFavorite();
         textTitle.setText("Редактировать контакт");
 
         selectedRegion = PhoneNumbers.regionFromE164(contact.getPhone());
@@ -119,6 +147,94 @@ public class AddEditContactActivity extends AppCompatActivity {
         editName.setText(contact.getName());
         editPhone.setText(PhoneNumbers.formatInternational(contact.getPhone()));
         editEmail.setText(contact.getEmail());
+        editNote.setText(contact.getNote());
+
+        checkboxFavorite.setChecked(contact.isFavorite());
+
+        for (String phone : contact.getAdditionalPhones()) {
+            addAdditionalPhoneField(
+                    PhoneNumbers.formatInternational(phone)
+            );
+        }
+    }
+
+    private void addAdditionalPhoneField(String value) {
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(android.view.Gravity.CENTER_VERTICAL);
+
+        LinearLayout.LayoutParams rowParams = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+        );
+        rowParams.topMargin = dp(8);
+        row.setLayoutParams(rowParams);
+
+        EditText phoneField = new EditText(this);
+        phoneField.setSingleLine(true);
+        phoneField.setInputType(android.text.InputType.TYPE_CLASS_PHONE);
+        phoneField.setHint("Дополнительный номер");
+        phoneField.setText(value);
+        phoneField.setTextColor(getColor(R.color.graphite));
+        phoneField.setHintTextColor(getColor(R.color.hint_soft));
+        phoneField.setBackgroundResource(R.drawable.bg_search_field);
+        phoneField.setPadding(dp(14), dp(12), dp(14), dp(12));
+        phoneField.setTypeface(editPhone.getTypeface());
+        phoneField.setFilters(new InputFilter[]{
+                new InputFilter.LengthFilter(30)
+        });
+
+        LinearLayout.LayoutParams phoneParams = new LinearLayout.LayoutParams(
+                0,
+                dp(52),
+                1
+        );
+        phoneField.setLayoutParams(phoneParams);
+
+        Button removeButton = new Button(this);
+        removeButton.setText("×");
+        removeButton.setTextSize(22);
+        removeButton.setTextColor(getColor(R.color.graphite));
+        removeButton.setAllCaps(false);
+        removeButton.setBackgroundResource(R.drawable.bg_button_glass_light);
+        removeButton.setMinWidth(dp(48));
+        removeButton.setMinimumWidth(dp(48));
+        removeButton.setPadding(0, 0, 0, 0);
+        removeButton.setElevation(dp(3));
+
+        removeButton.setOnTouchListener((v, event) -> {
+            if (event.getAction() == android.view.MotionEvent.ACTION_DOWN) {
+                v.animate().scaleX(0.92f).scaleY(0.92f)
+                        .setDuration(100).start();
+            } else if (event.getAction() == android.view.MotionEvent.ACTION_UP
+                    || event.getAction() == android.view.MotionEvent.ACTION_CANCEL) {
+                v.animate().scaleX(1f).scaleY(1f)
+                        .setDuration(140).start();
+            }
+            return false;
+        });
+
+        LinearLayout.LayoutParams removeParams = new LinearLayout.LayoutParams(
+                dp(48),
+                dp(48)
+        );
+        removeParams.leftMargin = dp(6);
+        removeButton.setLayoutParams(removeParams);
+
+        removeButton.setOnClickListener(v -> {
+            additionalPhonesContainer.removeView(row);
+            additionalPhoneFields.remove(phoneField);
+        });
+
+        row.addView(phoneField);
+        row.addView(removeButton);
+        additionalPhonesContainer.addView(row);
+
+        additionalPhoneFields.add(phoneField);
+    }
+
+    private int dp(int value) {
+        return Math.round(value * getResources().getDisplayMetrics().density);
     }
 
     private void updateCountrySelector() {
@@ -181,11 +297,16 @@ public class AddEditContactActivity extends AppCompatActivity {
         String phone = editPhone.getText().toString().trim();
         String email = editEmail.getText().toString().trim()
                 .toLowerCase(Locale.ROOT);
+        String note = editNote.getText().toString().trim();
 
         textError.setVisibility(View.GONE);
         editName.setError(null);
         editPhone.setError(null);
         editEmail.setError(null);
+
+        for (EditText field : additionalPhoneFields) {
+            field.setError(null);
+        }
 
         if (name.isEmpty() || name.length() > 100) {
             editName.setError("Введите имя (не более 100 символов)");
@@ -205,12 +326,35 @@ public class AddEditContactActivity extends AppCompatActivity {
             return;
         }
 
+        List<String> additionalPhones = new ArrayList<>();
+
+        for (EditText field : additionalPhoneFields) {
+            String additionalPhone = field.getText().toString().trim();
+
+            if (additionalPhone.isEmpty()) {
+                continue;
+            }
+
+            if (repository.normalizePhone(
+                    additionalPhone,
+                    PhoneNumbers.DEFAULT_REGION
+            ) == null) {
+                field.setError("Проверьте номер телефона");
+                field.requestFocus();
+                return;
+            }
+
+            additionalPhones.add(additionalPhone);
+        }
+
         Contact contact = new Contact(
                 contactId,
                 name,
                 phone,
                 email,
-                favorite
+                checkboxFavorite.isChecked(),
+                note.isEmpty() ? null : note,
+                additionalPhones
         );
 
         SaveResult result = contactId == NEW_CONTACT_ID
@@ -222,14 +366,12 @@ public class AddEditContactActivity extends AppCompatActivity {
             finish();
 
         } else if (result.getStatus() == SaveResult.Status.ERROR_DUPLICATE_PHONE) {
-            String owner = result.getDuplicateContactName();
+            textError.setText(result.getDuplicateContactName() == null
+                    ? "Один из номеров уже используется в телефонной книге или повторяется в этом контакте."
+                    : "Один из номеров уже принадлежит контакту: "
+                            + result.getDuplicateContactName());
 
-            editPhone.setError("Этот номер уже занят");
-            textError.setText(owner == null
-                    ? "Такой номер уже есть в телефонной книге."
-                    : "Этот номер уже принадлежит контакту: " + owner);
             textError.setVisibility(View.VISIBLE);
-            editPhone.requestFocus();
 
         } else {
             textError.setText("Не удалось сохранить контакт. Попробуйте еще раз.");
@@ -237,17 +379,29 @@ public class AddEditContactActivity extends AppCompatActivity {
         }
     }
 
-    private boolean isValidEmail(String email) {
-        if (email == null || email.length() > 150) {
-            return false;
-        }
+    private void confirmDelete() {
+        new AlertDialog.Builder(this)
+                .setTitle("Удалить контакт?")
+                .setMessage("Контакт и все его дополнительные номера будут удалены.")
+                .setNegativeButton("Отмена", null)
+                .setPositiveButton("Удалить", (dialog, which) -> deleteContact())
+                .show();
+    }
 
-        return email.matches(
-                "^[A-Za-z0-9!#$%&'*+/=?^_`{|}~-]+(?:\\.[A-Za-z0-9!#$%&'*+/=?^_`{|}~-]+)*@" +
-                "[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?" +
-                "(?:\\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)*" +
-                "\\.[A-Za-z]{2,}$"
-        );
+    private void deleteContact() {
+        if (repository.delete(contactId)) {
+            setResult(RESULT_OK);
+            finish();
+        } else {
+            textError.setText("Не удалось удалить контакт. Попробуйте еще раз.");
+            textError.setVisibility(View.VISIBLE);
+        }
+    }
+
+    private boolean isValidEmail(String email) {
+        return email != null
+                && email.length() <= 150
+                && android.util.Patterns.EMAIL_ADDRESS.matcher(email).matches();
     }
 
     @Override

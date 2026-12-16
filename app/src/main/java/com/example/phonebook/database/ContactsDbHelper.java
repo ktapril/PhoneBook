@@ -16,21 +16,51 @@ import java.util.List;
 public class ContactsDbHelper extends SQLiteOpenHelper {
 
     private static final String DATABASE_NAME = "phonebook.db";
-    private static final int DATABASE_VERSION = 2;
+    private static final int DATABASE_VERSION = 3;
+
+    private static final String TABLE_CONTACT_PHONES = "contact_phones";
+
+    private static final String CREATE_CONTACT_PHONES_TABLE =
+            "CREATE TABLE IF NOT EXISTS " + TABLE_CONTACT_PHONES + " (" +
+                    "id INTEGER PRIMARY KEY AUTOINCREMENT, " +
+                    "contact_id INTEGER NOT NULL, " +
+                    "phone TEXT NOT NULL UNIQUE, " +
+                    "FOREIGN KEY(contact_id) REFERENCES contacts(id) ON DELETE CASCADE" +
+                    ")";
 
     public ContactsDbHelper(Context context) {
         super(context, DATABASE_NAME, null, DATABASE_VERSION);
     }
 
     @Override
+    public void onConfigure(SQLiteDatabase db) {
+        super.onConfigure(db);
+        db.setForeignKeyConstraintsEnabled(true);
+    }
+
+    @Override
     public void onCreate(SQLiteDatabase db) {
         db.execSQL(ContactsContract.CREATE_TABLE);
+        db.execSQL(CREATE_CONTACT_PHONES_TABLE);
+        db.execSQL(
+                "CREATE INDEX IF NOT EXISTS index_contact_phones_contact_id " +
+                        "ON " + TABLE_CONTACT_PHONES + "(contact_id)"
+        );
     }
 
     @Override
     public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
         if (oldVersion < 2) {
             migratePhonesToE164(db);
+        }
+
+        if (oldVersion < 3) {
+            db.execSQL("ALTER TABLE contacts ADD COLUMN note TEXT");
+            db.execSQL(CREATE_CONTACT_PHONES_TABLE);
+            db.execSQL(
+                    "CREATE INDEX IF NOT EXISTS index_contact_phones_contact_id " +
+                            "ON " + TABLE_CONTACT_PHONES + "(contact_id)"
+            );
         }
     }
 
