@@ -1,0 +1,64 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:angle="270"
+                android:type="linear"
+                android:startColor="@color/bg_top"
+                android:centerColor="@color/bg_middle"
+                android:endColor="@color/bg_bottom" />
+        </shape>
+    </item>
+    <item
+        android:width="340dp"
+        android:height="340dp"
+        android:gravity="top|end"
+        android:top="-90dp"
+        android:right="-70dp">
+        <shape android:shape="oval">
+            <gradient
+                android:type="radial"
+                android:gradientRadius="170dp"
+                android:startColor="@color/aurora_blue_core"
+                android:endColor="@color/aurora_blue_edge" />
+        </shape>
+    </item>
+    <item
+        android:width="300dp"
+        android:height="300dp"
+        android:gravity="start|center_vertical"
+        android:left="-110dp"
+        android:top="40dp">
+        <shape android:shape="oval">
+            <gradient
+                android:type="radial"
+                android:gradientRadius="150dp"
+                android:startColor="@color/aurora_blush_core"
+                android:endColor="@color/aurora_blush_edge" />
+        </shape>
+    </item>
+    <item
+        android:width="320dp"
+        android:height="320dp"
+        android:gravity="bottom|end"
+        android:bottom="-100dp"
+        android:right="-60dp">
+        <shape android:shape="oval">
+            <gradient
+                android:type="radial"
+                android:gradientRadius="160dp"
+                android:startColor="@color/aurora_mint_core"
+                android:endColor="@color/aurora_mint_edge" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:angle="270"
+                android:type="linear"
+                android:startColor="@color/sky_sheen_top"
+                android:endColor="@color/sky_sheen_bottom" />
+        </shape>
+    </item>
+</layer-list>

@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="16dp"
+    android:background="@drawable/bg_country_dialog">
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Выбор страны"
+        android:textColor="#252525"
+        android:textSize="20sp"
+        android:fontFamily="sans-serif-medium"
+        android:paddingBottom="14dp" />
+
+    <EditText
+        android:id="@+id/pi_country_search"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:hint="Страна или код"
+        android:singleLine="true"
+        android:inputType="text"
+        android:paddingStart="14dp"
+        android:paddingEnd="14dp"
+        android:textSize="15sp"
+        android:textColor="#252525"
+        android:background="@drawable/bg_country_selector" />
+
+    <ListView
+        android:id="@+id/pi_country_list"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:layout_marginTop="12dp"
+        android:divider="#EAEAEA"
+        android:dividerHeight="1dp"
+        android:background="@android:color/transparent"
+        android:cacheColorHint="@android:color/transparent"
+        android:overScrollMode="ifContentScrolls" />
+
+</LinearLayout>

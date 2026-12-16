@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">PhoneBook</string>
+
+    <string name="header_title">Контакты</string>
+    <string name="search_hint">Поиск по имени или телефону</string>
+    <string name="tab_all">Все</string>
+    <string name="tab_favorites">Избранные</string>
+    <string name="symbol_add">+</string>
+    <string name="cd_add">Добавить контакт</string>
+
+    <string name="empty_title">Контактов пока нет</string>
+    <string name="empty_body">Добавьте первый контакт в телефонную книгу</string>
+
+    <string name="unique_title">UNIQUE(phone)</string>
+    <string name="unique_body">Одинаковый номер сохранить нельзя</string>
+
+    <string name="star_on">★</string>
+    <string name="star_off">☆</string>
+</resources>

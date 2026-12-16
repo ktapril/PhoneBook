@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <style name="TextAppearance.PhoneBook" parent="@android:style/TextAppearance" />
+    <style name="Widget.PhoneBook" parent="@android:style/Widget" />
+
+    <style name="Theme.PhoneBook.Light.Base" parent="Theme.AppCompat.Light.NoActionBar">
+        <item name="android:windowBackground">@color/app_bg</item>
+        <item name="android:statusBarColor">@color/app_bg</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:navigationBarColor">@color/app_bg</item>
+        <item name="colorAccent">@color/pink</item>
+        <item name="colorControlActivated">@color/pink</item>
+        <item name="android:textColorPrimary">@color/graphite</item>
+        <item name="android:textColorSecondary">@color/muted</item>
+        <item name="android:textColorHint">@color/hint_soft</item>
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="fontFamily">sans-serif</item>
+        <item name="android:windowActionModeOverlay">true</item>
+    </style>
+
+    <style name="Theme.PhoneBook.Light" parent="Theme.PhoneBook.Light.Base" />
+    <style name="Theme.PhoneBook.LiquidGlass" parent="Theme.PhoneBook.Light" />
+    <style name="Theme.PhoneBook.LiquidGlass.Base" parent="Theme.PhoneBook.Light.Base" />
+
+    <style name="Widget.PhoneBook.Text" parent="android:Widget.TextView">
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:textColor">@color/graphite</item>
+    </style>
+
+    <style name="Widget.PhoneBook.EditText" parent="android:Widget.EditText">
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:textColor">@color/graphite</item>
+        <item name="android:textColorHint">@color/hint_soft</item>
+        <item name="android:background">@null</item>
+        <item name="android:textCursorDrawable">@drawable/bg_cursor</item>
+    </style>
+
+    <style name="Widget.PhoneBook.Button" parent="Widget.AppCompat.Button">
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:textColor">@color/graphite</item>
+    </style>
+
+    <style name="TextAppearance.PhoneBook.Display">
+        <item name="android:fontFamily">@font/random_grotesque_slim_book</item>
+        <item name="android:textSize">@dimen/text_screen</item>
+        <item name="android:textColor">@color/graphite</item>
+    </style>
+
+    <style name="TextAppearance.PhoneBook.Title">
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:textSize">@dimen/text_name</item>
+        <item name="android:textColor">@color/graphite</item>
+    </style>
+
+    <style name="TextAppearance.PhoneBook.Overline">
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:textColor">@color/muted</item>
+    </style>
+
+    <style name="TextAppearance.PhoneBook.SectionLabel">
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:textColor">@color/muted</item>
+    </style>
+
+    <style name="TextAppearance.PhoneBook.Body">
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:textColor">@color/muted</item>
+    </style>
+
+    <style name="Widget.PhoneBook.Tab">
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:textColor">@color/graphite</item>
+        <item name="android:gravity">center</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+    </style>
+
+    <style name="Widget.PhoneBook.EmojiChip">
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:textColor">@color/muted</item>
+        <item name="android:gravity">center</item>
+    </style>
+
+    <style name="Widget.PhoneBook.EmojiAction">
+        <item name="android:fontFamily">@font/random_grotesque_slim_book</item>
+        <item name="android:textColor">@color/pink</item>
+        <item name="android:gravity">center</item>
+    </style>
+
+</resources>

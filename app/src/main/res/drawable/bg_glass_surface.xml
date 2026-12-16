@@ -1,0 +1,37 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <corners android:radius="@dimen/radius_surface" />
+            <gradient
+                android:angle="270"
+                android:type="linear"
+                android:startColor="@color/surface_fill_top"
+                android:centerColor="@color/glass_fill_center"
+                android:endColor="@color/surface_fill_bottom" />
+            <stroke android:width="@dimen/stroke_glass" android:color="@color/glass_stroke" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <corners android:radius="@dimen/radius_surface" />
+            <gradient
+                android:angle="270"
+                android:type="linear"
+                android:startColor="@color/glass_sheen_top"
+                android:centerColor="@color/glass_sheen_mid"
+                android:endColor="@color/glass_sheen_clear" />
+        </shape>
+    </item>
+    <item
+        android:left="1dp"
+        android:top="1dp"
+        android:right="1dp"
+        android:bottom="1dp">
+        <shape android:shape="rectangle">
+            <corners android:radius="@dimen/radius_surface_inner" />
+            <solid android:color="@android:color/transparent" />
+            <stroke android:width="@dimen/stroke_glass" android:color="@color/glass_stroke_soft" />
+        </shape>
+    </item>
+</layer-list>

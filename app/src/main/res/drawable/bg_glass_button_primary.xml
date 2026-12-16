@@ -1,0 +1,37 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<ripple xmlns:android="http://schemas.android.com/apk/res/android"
+    android:color="@color/ripple_light">
+    <item>
+        <layer-list>
+            <item>
+                <shape android:shape="rectangle">
+                    <corners android:radius="@dimen/radius_button" />
+                    <gradient
+                        android:angle="270"
+                        android:type="linear"
+                        android:startColor="@color/accent_blue_bright"
+                        android:centerColor="@color/accent_blue"
+                        android:endColor="@color/accent_blue_deep" />
+                    <stroke android:width="@dimen/stroke_glass" android:color="@color/glass_stroke" />
+                </shape>
+            </item>
+            <item>
+                <shape android:shape="rectangle">
+                    <corners android:radius="@dimen/radius_button" />
+                    <gradient
+                        android:angle="270"
+                        android:type="linear"
+                        android:startColor="@color/glass_sheen_top"
+                        android:centerColor="@color/glass_sheen_mid"
+                        android:endColor="@color/glass_sheen_clear" />
+                </shape>
+            </item>
+        </layer-list>
+    </item>
+    <item android:id="@android:id/mask">
+        <shape android:shape="rectangle">
+            <corners android:radius="@dimen/radius_button" />
+            <solid android:color="@android:color/white" />
+        </shape>
+    </item>
+</ripple>

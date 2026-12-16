@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="purple_200">#FFBB86FC</color>
+    <color name="purple_500">#FF6200EE</color>
+    <color name="purple_700">#FF3700B3</color>
+    <color name="teal_200">#FF03DAC5</color>
+    <color name="teal_700">#FF018786</color>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+    <!-- PhoneBook Liquid Glass -->
+    <color name="bg_top">#F2F5FA</color>
+    <color name="bg_middle">#E6EEF8</color>
+    <color name="bg_bottom">#DDE7F5</color>
+
+    <color name="aurora_blue_core">#73A9C6F0</color>
+    <color name="aurora_blue_edge">#00A9C6F0</color>
+    <color name="aurora_blush_core">#5CF2CBDD</color>
+    <color name="aurora_blush_edge">#00F2CBDD</color>
+    <color name="aurora_mint_core">#5CBFE8D6</color>
+    <color name="aurora_mint_edge">#00BFE8D6</color>
+    <color name="sky_sheen_top">#40FFFFFF</color>
+    <color name="sky_sheen_bottom">#00FFFFFF</color>
+
+    <color name="glass_fill_top">#73FFFFFF</color>
+    <color name="glass_fill_center">#40FFFFFF</color>
+    <color name="glass_fill_bottom">#2EFFFFFF</color>
+    <color name="surface_fill_top">#66FFFFFF</color>
+    <color name="surface_fill_bottom">#33FFFFFF</color>
+    <color name="glass_stroke">#99FFFFFF</color>
+    <color name="glass_stroke_soft">#4DFFFFFF</color>
+    <color name="glass_sheen_top">#59FFFFFF</color>
+    <color name="glass_sheen_mid">#14FFFFFF</color>
+    <color name="glass_sheen_clear">#00FFFFFF</color>
+
+    <color name="pill_selected_top">#F7FFFFFF</color>
+    <color name="pill_selected_bottom">#E6EDF5FF</color>
+    <color name="pill_selected_stroke">#F2FFFFFF</color>
+    <color name="pill_unselected_fill">#26FFFFFF</color>
+    <color name="pill_unselected_stroke">#59FFFFFF</color>
+
+    <color name="accent_blue">#007AFF</color>
+    <color name="accent_blue_bright">#4DA3FF</color>
+    <color name="accent_blue_deep">#0A63D9</color>
+    <color name="ripple_light">#40FFFFFF</color>
+    <color name="ripple_accent">#2E007AFF</color>
+
+    <color name="text_primary">#0F172A</color>
+    <color name="text_secondary">#475569</color>
+    <color name="text_hint">#94A3B8</color>
+    <color name="text_highlight">#3D007AFF</color>
+
+    <color name="emblem_core">#C2FFFFFF</color>
+    <color name="emblem_edge">#45FFFFFF</color>
+    <color name="divider_core">#99FFFFFF</color>
+    <color name="divider_edge">#00FFFFFF</color>
+    <color name="scrollbar_thumb">#66007AFF</color>
+    <color name="scrollbar_track">#1AFFFFFF</color>
+    <!-- Палитра минималистичного дизайна -->
+    <color name="app_bg">#F4F5F7</color>
+    <color name="card_bg">#FFFFFF</color>
+    <color name="field_bg">#ECEEF2</color>
+    <color name="card_border">#E6E8EE</color>
+    <color name="graphite">#1B1D24</color>
+    <color name="muted">#8A909C</color>
+    <color name="hint_soft">#979DA8</color>
+    <color name="pink">#E0559B</color>
+    <color name="pink_dark">#C74587</color>
+    <color name="pink_soft">#FBEAF3</color>
+    <color name="pink_border">#F0A3C9</color>
+    <color name="highlight_pink">#40E0559B</color>
+    <color name="avatar_bg">#F6E3EE</color>
+    <color name="avatar_initials">#C9548F</color>
+    <color name="avatar_icon">#DE8FBB</color>
+    <color name="star_off">#C6CAD3</color>
+    <color name="error_bg">#FDEFF6</color>
+    <color name="error_border">#F2A0C8</color>
+</resources>

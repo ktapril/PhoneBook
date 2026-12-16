@@ -1,0 +1,24 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <corners android:radius="@dimen/radius_pill" />
+            <gradient
+                android:angle="270"
+                android:type="linear"
+                android:startColor="@color/pill_selected_top"
+                android:endColor="@color/pill_selected_bottom" />
+            <stroke android:width="@dimen/stroke_glass" android:color="@color/pill_selected_stroke" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <corners android:radius="@dimen/radius_pill" />
+            <gradient
+                android:angle="270"
+                android:type="linear"
+                android:startColor="@color/glass_sheen_top"
+                android:endColor="@color/glass_sheen_clear" />
+        </shape>
+    </item>
+</layer-list>
