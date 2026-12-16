@@ -8,22 +8,19 @@ import android.database.sqlite.SQLiteDatabase;
 
 import com.example.phonebook.model.Contact;
 import com.example.phonebook.model.SaveResult;
-import com.google.i18n.phonenumbers.NumberParseException;
-import com.google.i18n.phonenumbers.PhoneNumberUtil;
-import com.google.i18n.phonenumbers.Phonenumber;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 
 public class ContactRepository {
 
     private final ContactsDbHelper dbHelper;
-    private final PhoneNumberUtil phoneUtil;
 
     public ContactRepository(Context context) {
         dbHelper = new ContactsDbHelper(context.getApplicationContext());
-        phoneUtil = PhoneNumberUtil.getInstance();
     }
 
     public String normalizePhone(String phone) {
@@ -46,40 +43,45 @@ public class ContactRepository {
         }
 
         try {
-            Phonenumber.PhoneNumber parsed =
-                    phoneUtil.parse(phone, "RU");
+            com.google.i18n.phonenumbers.Phonenumber.PhoneNumber parsed =
+                    com.google.i18n.phonenumbers.PhoneNumberUtil.getInstance()
+                            .parse(phone, "RU");
 
-            return phoneUtil.format(
-                    parsed,
-                    PhoneNumberUtil.PhoneNumberFormat.INTERNATIONAL
-            );
+            return com.google.i18n.phonenumbers.PhoneNumberUtil.getInstance()
+                    .format(
+                            parsed,
+                            com.google.i18n.phonenumbers.PhoneNumberUtil.PhoneNumberFormat.INTERNATIONAL
+                    );
 
-        } catch (NumberParseException e) {
+        } catch (com.google.i18n.phonenumbers.NumberParseException e) {
             return phone;
         }
     }
 
-    private String findDuplicateContactName(String phone, long excludeId) {
-        SQLiteDatabase db = dbHelper.getReadableDatabase();
+    private String findDuplicateContactName(
+            SQLiteDatabase db,
+            String phone,
+            long excludeId
+    ) {
+        String sql =
+                "SELECT name FROM contacts " +
+                "WHERE phone = ? AND (? <= 0 OR id != ?) " +
+                "UNION ALL " +
+                "SELECT c.name FROM contact_phones cp " +
+                "INNER JOIN contacts c ON c.id = cp.contact_id " +
+                "WHERE cp.phone = ? AND (? <= 0 OR c.id != ?) " +
+                "LIMIT 1";
 
-        String selection = ContactsContract.COLUMN_PHONE + " = ?";
-        List<String> args = new ArrayList<>();
-        args.add(phone);
+        String[] args = {
+                phone,
+                String.valueOf(excludeId),
+                String.valueOf(excludeId),
+                phone,
+                String.valueOf(excludeId),
+                String.valueOf(excludeId)
+        };
 
-        if (excludeId > 0) {
-            selection += " AND " + ContactsContract.COLUMN_ID + " != ?";
-            args.add(String.valueOf(excludeId));
-        }
-
-        try (Cursor cursor = db.query(
-                ContactsContract.TABLE_NAME,
-                new String[]{ContactsContract.COLUMN_NAME},
-                selection,
-                args.toArray(new String[0]),
-                null,
-                null,
-                null
-        )) {
+        try (Cursor cursor = db.rawQuery(sql, args)) {
             if (cursor.moveToFirst()) {
                 return cursor.getString(0);
             }
@@ -101,6 +103,7 @@ public class ContactRepository {
         values.put(ContactsContract.COLUMN_EMAIL, email);
         values.put(ContactsContract.COLUMN_FAVORITE, contact.isFavorite() ? 1 : 0);
         values.put(ContactsContract.COLUMN_NAME_SEARCH, name.toLowerCase(Locale.ROOT));
+        values.put(ContactsContract.COLUMN_NOTE, contact.getNote());
 
         return values;
     }
@@ -113,45 +116,7 @@ public class ContactRepository {
     }
 
     public SaveResult insert(Contact contact, String regionCode) {
-        String phone = normalizePhone(contact.getPhone(), regionCode);
-
-        if (phone == null) {
-            return new SaveResult(SaveResult.Status.ERROR_UNKNOWN, -1);
-        }
-
-        String duplicateName = findDuplicateContactName(phone, -1);
-
-        if (duplicateName != null) {
-            return new SaveResult(
-                    SaveResult.Status.ERROR_DUPLICATE_PHONE,
-                    -1,
-                    duplicateName
-            );
-        }
-
-        SQLiteDatabase db = dbHelper.getWritableDatabase();
-
-        try {
-            long id = db.insertOrThrow(
-                    ContactsContract.TABLE_NAME,
-                    null,
-                    createValues(contact, phone)
-            );
-
-            return new SaveResult(SaveResult.Status.SUCCESS, id);
-
-        } catch (SQLiteConstraintException e) {
-            duplicateName = findDuplicateContactName(phone, -1);
-
-            return new SaveResult(
-                    SaveResult.Status.ERROR_DUPLICATE_PHONE,
-                    -1,
-                    duplicateName
-            );
-
-        } catch (Exception e) {
-            return new SaveResult(SaveResult.Status.ERROR_UNKNOWN, -1);
-        }
+        return saveContact(contact, regionCode, false);
     }
 
     public SaveResult update(Contact contact) {
@@ -162,58 +127,121 @@ public class ContactRepository {
     }
 
     public SaveResult update(Contact contact, String regionCode) {
-        String phone = normalizePhone(contact.getPhone(), regionCode);
+        return saveContact(contact, regionCode, true);
+    }
 
-        if (phone == null) {
+    private SaveResult saveContact(
+            Contact contact,
+            String regionCode,
+            boolean updating
+    ) {
+        String primaryPhone = normalizePhone(contact.getPhone(), regionCode);
+
+        if (primaryPhone == null) {
             return new SaveResult(SaveResult.Status.ERROR_UNKNOWN, -1);
         }
 
-        String duplicateName = findDuplicateContactName(
-                phone,
-                contact.getId()
-        );
+        List<String> normalizedAdditionalPhones = new ArrayList<>();
+        Set<String> allPhones = new HashSet<>();
+        allPhones.add(primaryPhone);
 
-        if (duplicateName != null) {
-            return new SaveResult(
-                    SaveResult.Status.ERROR_DUPLICATE_PHONE,
-                    -1,
-                    duplicateName
-            );
-        }
+        for (String rawPhone : contact.getAdditionalPhones()) {
+            if (rawPhone == null || rawPhone.trim().isEmpty()) {
+                continue;
+            }
 
-        SQLiteDatabase db = dbHelper.getWritableDatabase();
+            String normalized = normalizePhone(rawPhone, regionCode);
 
-        try {
-            int rows = db.update(
-                    ContactsContract.TABLE_NAME,
-                    createValues(contact, phone),
-                    ContactsContract.COLUMN_ID + " = ?",
-                    new String[]{String.valueOf(contact.getId())}
-            );
-
-            if (rows > 0) {
+            if (normalized == null || !allPhones.add(normalized)) {
                 return new SaveResult(
-                        SaveResult.Status.SUCCESS,
-                        contact.getId()
+                        SaveResult.Status.ERROR_DUPLICATE_PHONE,
+                        -1,
+                        contact.getName()
                 );
             }
 
-            return new SaveResult(SaveResult.Status.ERROR_UNKNOWN, -1);
+            normalizedAdditionalPhones.add(normalized);
+        }
 
-        } catch (SQLiteConstraintException e) {
-            duplicateName = findDuplicateContactName(
-                    phone,
-                    contact.getId()
+        SQLiteDatabase db = dbHelper.getWritableDatabase();
+        long excludeId = updating ? contact.getId() : -1L;
+
+        db.beginTransaction();
+
+        try {
+            for (String phone : allPhones) {
+                String duplicateName = findDuplicateContactName(
+                        db,
+                        phone,
+                        excludeId
+                );
+
+                if (duplicateName != null) {
+                    return new SaveResult(
+                            SaveResult.Status.ERROR_DUPLICATE_PHONE,
+                            -1,
+                            duplicateName
+                    );
+                }
+            }
+
+            long contactId;
+
+            if (updating) {
+                int rows = db.update(
+                        ContactsContract.TABLE_NAME,
+                        createValues(contact, primaryPhone),
+                        ContactsContract.COLUMN_ID + " = ?",
+                        new String[]{String.valueOf(contact.getId())}
+                );
+
+                if (rows == 0) {
+                    return new SaveResult(SaveResult.Status.ERROR_UNKNOWN, -1);
+                }
+
+                contactId = contact.getId();
+
+                db.delete(
+                        "contact_phones",
+                        "contact_id = ?",
+                        new String[]{String.valueOf(contactId)}
+                );
+
+            } else {
+                contactId = db.insertOrThrow(
+                        ContactsContract.TABLE_NAME,
+                        null,
+                        createValues(contact, primaryPhone)
+                );
+            }
+
+            for (String phone : normalizedAdditionalPhones) {
+                ContentValues values = new ContentValues();
+                values.put("contact_id", contactId);
+                values.put("phone", phone);
+
+                db.insertOrThrow("contact_phones", null, values);
+            }
+
+            db.setTransactionSuccessful();
+
+            return new SaveResult(
+                    SaveResult.Status.SUCCESS,
+                    contactId
             );
 
+        } catch (SQLiteConstraintException e) {
             return new SaveResult(
                     SaveResult.Status.ERROR_DUPLICATE_PHONE,
                     -1,
-                    duplicateName
+                    null
             );
 
         } catch (Exception e) {
             return new SaveResult(SaveResult.Status.ERROR_UNKNOWN, -1);
+
+        } finally {
+            db.endTransaction();
         }
     }
 
@@ -239,26 +267,44 @@ public class ContactRepository {
                         .append(ContactsContract.COLUMN_NAME_SEARCH)
                         .append(" LIKE ?");
                 args.add("%" + search + "%");
+
             } else {
                 selection.append(" AND (")
                         .append(ContactsContract.COLUMN_NAME_SEARCH)
                         .append(" LIKE ? OR ")
                         .append(ContactsContract.COLUMN_PHONE)
-                        .append(" LIKE ?");
+                        .append(" LIKE ? OR EXISTS (")
+                        .append("SELECT 1 FROM contact_phones cp ")
+                        .append("WHERE cp.contact_id = contacts.id ")
+                        .append("AND cp.phone LIKE ?))");
 
                 args.add("%" + search + "%");
                 args.add("%" + digits + "%");
+                args.add("%" + digits + "%");
 
                 if (digits.length() == 11 && digits.startsWith("8")) {
+                    String alternative = "7" + digits.substring(1);
                     selection.append(" OR ")
                             .append(ContactsContract.COLUMN_PHONE)
-                            .append(" LIKE ?");
-                    args.add("%7" + digits.substring(1) + "%");
+                            .append(" LIKE ? OR EXISTS (")
+                            .append("SELECT 1 FROM contact_phones cp ")
+                            .append("WHERE cp.contact_id = contacts.id ")
+                            .append("AND cp.phone LIKE ?)");
+
+                    args.add("%" + alternative + "%");
+                    args.add("%" + alternative + "%");
+
                 } else if (digits.length() == 10) {
+                    String alternative = "7" + digits;
                     selection.append(" OR ")
                             .append(ContactsContract.COLUMN_PHONE)
-                            .append(" LIKE ?");
-                    args.add("%7" + digits + "%");
+                            .append(" LIKE ? OR EXISTS (")
+                            .append("SELECT 1 FROM contact_phones cp ")
+                            .append("WHERE cp.contact_id = contacts.id ")
+                            .append("AND cp.phone LIKE ?)");
+
+                    args.add("%" + alternative + "%");
+                    args.add("%" + alternative + "%");
                 }
 
                 selection.append(")");
@@ -270,7 +316,8 @@ public class ContactRepository {
                 ContactsContract.COLUMN_NAME,
                 ContactsContract.COLUMN_PHONE,
                 ContactsContract.COLUMN_EMAIL,
-                ContactsContract.COLUMN_FAVORITE
+                ContactsContract.COLUMN_FAVORITE,
+                ContactsContract.COLUMN_NOTE
         };
 
         try (Cursor cursor = db.query(
@@ -288,13 +335,16 @@ public class ContactRepository {
                         cursor.getString(1),
                         cursor.getString(2),
                         cursor.getString(3),
-                        cursor.getInt(4) == 1
+                        cursor.getInt(4) == 1,
+                        cursor.getString(5),
+                        null
                 ));
             }
         }
 
         return contacts;
     }
+
     public Contact getContactById(long id) {
         SQLiteDatabase db = dbHelper.getReadableDatabase();
 
@@ -308,12 +358,30 @@ public class ContactRepository {
                 null
         )) {
             if (cursor.moveToFirst()) {
+                List<String> additionalPhones = new ArrayList<>();
+
+                try (Cursor phoneCursor = db.query(
+                        "contact_phones",
+                        new String[]{"phone"},
+                        "contact_id = ?",
+                        new String[]{String.valueOf(id)},
+                        null,
+                        null,
+                        "id ASC"
+                )) {
+                    while (phoneCursor.moveToNext()) {
+                        additionalPhones.add(phoneCursor.getString(0));
+                    }
+                }
+
                 return new Contact(
                         cursor.getLong(cursor.getColumnIndexOrThrow(ContactsContract.COLUMN_ID)),
                         cursor.getString(cursor.getColumnIndexOrThrow(ContactsContract.COLUMN_NAME)),
                         cursor.getString(cursor.getColumnIndexOrThrow(ContactsContract.COLUMN_PHONE)),
                         cursor.getString(cursor.getColumnIndexOrThrow(ContactsContract.COLUMN_EMAIL)),
-                        cursor.getInt(cursor.getColumnIndexOrThrow(ContactsContract.COLUMN_FAVORITE)) == 1
+                        cursor.getInt(cursor.getColumnIndexOrThrow(ContactsContract.COLUMN_FAVORITE)) == 1,
+                        cursor.getString(cursor.getColumnIndexOrThrow(ContactsContract.COLUMN_NOTE)),
+                        additionalPhones
                 );
             }
         }
@@ -366,6 +434,7 @@ public class ContactRepository {
 
         return deleted;
     }
+
     public boolean delete(long id) {
         SQLiteDatabase db = dbHelper.getWritableDatabase();
 

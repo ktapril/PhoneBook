@@ -83,8 +83,15 @@ public class MainActivity extends AppCompatActivity
         adapter = new ContactAdapter(this);
         recyclerContacts.setAdapter(adapter);
 
-        findViewById(R.id.button_add_contact)
-                .setOnClickListener(v -> openContactForm(-1));
+        View buttonAddContact = findViewById(R.id.button_add_contact);
+        applyPressAnimation(buttonAddContact);
+        applyPressAnimation(tabAll);
+        applyPressAnimation(tabFavorites);
+        applyPressAnimation(buttonSelectAll);
+        applyPressAnimation(buttonDeleteSelected);
+        applyPressAnimation(buttonCancelSelection);
+
+        buttonAddContact.setOnClickListener(v -> openContactForm(-1));
 
         tabAll.setOnClickListener(v -> {
             exitSelectionMode();
@@ -137,6 +144,31 @@ public class MainActivity extends AppCompatActivity
         refreshContacts();
     }
 
+    private void applyPressAnimation(View view) {
+        view.setOnTouchListener((v, event) -> {
+            switch (event.getAction()) {
+                case android.view.MotionEvent.ACTION_DOWN:
+                    v.animate()
+                            .scaleX(0.96f)
+                            .scaleY(0.96f)
+                            .alpha(0.88f)
+                            .setDuration(100)
+                            .start();
+                    break;
+
+                case android.view.MotionEvent.ACTION_UP:
+                case android.view.MotionEvent.ACTION_CANCEL:
+                    v.animate()
+                            .scaleX(1f)
+                            .scaleY(1f)
+                            .alpha(1f)
+                            .setDuration(160)
+                            .start();
+                    break;
+            }
+            return false;
+        });
+    }
     private void updateTabs() {
         tabAll.setBackgroundResource(
                 favoritesOnly
